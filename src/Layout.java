@@ -1,6 +1,12 @@
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLConnection;
+import java.util.Scanner;
 
 public class Layout implements ActionListener {
     private JFrame mainFrame;
@@ -12,6 +18,7 @@ public class Layout implements ActionListener {
     private JButton resetButton;
     private JButton clearInputButton;
     private JScrollPane scrollPane;
+    private JTextField filter;
     //referenced oracle help center for scrollpane help
 
 
@@ -61,27 +68,31 @@ public class Layout implements ActionListener {
         JPanel topPanel = new JPanel(new GridLayout(2, 1));
 
         JPanel inputPanel = new JPanel();
-        JLabel inputLabel = new JLabel("Input: ");
+        JLabel inputLabel = new JLabel("Link: ");
         display = new JTextField(30);
         display.setBackground(Color.white);;
         display.setForeground(Color.BLACK);
+        filter = new JTextField(10);
+        filter.setBackground(Color.white);;
+        filter.setForeground(Color.BLACK);
         inputPanel.add(inputLabel);
         inputPanel.add(display);
-        inputPanel.setBackground(new Color(255, 255, 255));
+        inputPanel.add(filter);
+        inputPanel.setBackground(new Color(220, 235, 255));
 
         JPanel buttonPanel = new JPanel();
         submitButton = new JButton("Submit");
-        submitButton.setBackground(Color.white);
+        submitButton.setBackground(new Color(30, 80, 170));
         submitButton.setForeground(Color.black);
         submitButton.setOpaque(true);
         //referenced stackoverflow and w3 schools to figure out how to do color
         resetButton = new JButton("Reset");
-        resetButton.setBackground(new Color(255, 255, 255));
+        resetButton.setBackground(new Color(220, 235, 255));
         resetButton.setForeground(Color.black);
         resetButton.setOpaque(true);
         clearInputButton = new JButton("Clear Input Only");
-        clearInputButton.setBackground(Color.white);
-        clearInputButton.setForeground(Color.black);
+        clearInputButton.setBackground(new Color(230, 218, 250));
+        clearInputButton.setForeground(new Color(65, 35, 105));
         clearInputButton.setOpaque(true);
 
         submitButton.setActionCommand("Submit");
@@ -95,34 +106,22 @@ public class Layout implements ActionListener {
         buttonPanel.add(submitButton);
         buttonPanel.add(resetButton);
         buttonPanel.add(clearInputButton);
-        buttonPanel.setBackground(Color.white);
+        buttonPanel.setBackground(new Color(170,200,250));
 
         topPanel.add(inputPanel);
         topPanel.add(buttonPanel);
         mainFrame.setVisible(true);
         mainFrame.setBackground(Color.white);
         textArea = new JTextArea();
-        textArea.setBackground(Color.white);
+        textArea.setBackground(new Color(240, 247, 255));
         textArea.setEditable(false);
-        textArea.setForeground(Color.WHITE);
+        textArea.setForeground(Color.BLACK);
         scrollPane = new JScrollPane(textArea);
         scrollPane.setBackground(Color.white);
 
         // Add components to main frame
         mainFrame.add(topPanel, BorderLayout.NORTH);
         mainFrame.add(scrollPane, BorderLayout.CENTER);
-
-
-
-
-
-
-
-
-
-
-
-
 
 
         mainFrame.setVisible(true);
@@ -133,15 +132,20 @@ public class Layout implements ActionListener {
         String command = e.getActionCommand();
 
         if (command.equals("Submit")) {
-            String text = display.getText();
-            textArea.append(text + "\n");
-            //referenced oracle java documents for help
+            String website = display.getText();
+            String search = filter.getText();
+
+           // String texts = filter.getText();
+            //keep commentedo ut ofr now might need later tho
+            // textArea.append(texts + "\n");
+            // referenced oracle java documents for help
         } else if (command.equals("Reset")) {
             display.setText("");
             textArea.setText("");
         } else if (command.equals("ClearInput")) {
             display.setText("");
         }
+
     }
 
 
