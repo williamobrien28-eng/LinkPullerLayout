@@ -134,6 +134,47 @@ public class Layout implements ActionListener {
         if (command.equals("Submit")) {
             String website = display.getText();
             String search = filter.getText();
+            try{
+                URL url = new URL (website);
+                URLConnection urlc = url.openConnection();
+                urlc.setRequestProperty("User-Agent", "Mozilla 5.0 (Windows; U; " + "Windows NT 5.1; en-US; rv:1.8.0.11) ");
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(urlc.getInputStream())
+                );
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    int startIndex = line.indexOf("href=");
+                    while (startIndex != -1) {
+                        String newSubstring = line.substring(startIndex);
+                        int equalsIndex = newSubstring.indexOf("=");
+                        if (equalsIndex != -1) {
+                            int doubleQuote = newSubstring.indexOf("\"", equalsIndex + 1);
+                            int singleQuote = newSubstring.indexOf("'", equalsIndex + 1);
+                            int startQuote = doubleQuote;
+                            if (singleQuote != -1 && (startQuote == -1 || singleQuote < startQuote)) {
+                                startQuote = singleQuote;
+                            }
+                            if (startQuote != -1) {
+                                char quote = newSubstring.charAt(startQuote);
+                                int endIndex = newSubstring.indexOf(quote, startQuote + 1);
+                                if (endIndex != -1) {
+                                    String newSubstring2 = newSubstring.substring(startQuote + 1, endIndex);
+                                    //consulted java stack
+                                    if ((newSubstring2.startsWith("https://") || newSubstring2.startsWith("http://")) && newSubstring2.contains(search.toLowerCase())) {
+
+                                        textArea.append(newSubstring2 + "\n");
+
+                                    }
+                                }
+                            }
+                        }
+                        startIndex = line.indexOf("href=", startIndex + 5);
+                    }
+                }
+                reader.close();
+            } catch (Exception ex) {
+                textArea.append(ex + "\n");
+            }
 
            // String texts = filter.getText();
             //keep commentedo ut ofr now might need later tho
