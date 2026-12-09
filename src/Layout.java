@@ -5,6 +5,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URI;
 import java.net.URLConnection;
 import java.util.Scanner;
 
@@ -141,6 +142,8 @@ public class Layout implements ActionListener {
                 BufferedReader reader = new BufferedReader(
                         new InputStreamReader(urlc.getInputStream())
                 );
+                //consulkted java stackoverflow
+                URI pageAddress = URI.create(urlc.getURL().toString());
                 String line;
                 while ((line = reader.readLine()) != null) {
                     int startIndex = line.indexOf("href=");
@@ -160,9 +163,16 @@ public class Layout implements ActionListener {
                                 if (endIndex != -1) {
                                     String newSubstring2 = newSubstring.substring(startQuote + 1, endIndex);
                                     //consulted java stack
-                                    if ((newSubstring2.startsWith("https://") || newSubstring2.startsWith("http://")) && newSubstring2.contains(search.toLowerCase())) {
+                                    try {
+                                        newSubstring2 = pageAddress.resolve(newSubstring2).toString();
 
-                                        textArea.append(newSubstring2 + "\n");
+                                        //consulted java stack
+                                        if ((newSubstring2.startsWith("https://") || newSubstring2.startsWith("http://"))
+                                                && newSubstring2.contains(search.toLowerCase())) {
+                                            textArea.append(newSubstring2 + "\n");
+                                        }
+                                    } catch (IllegalArgumentException ex) {
+                                        // Skip a bad link and keep reading the page.
 
                                     }
                                 }
@@ -180,12 +190,14 @@ public class Layout implements ActionListener {
             //keep commentedo ut ofr now might need later tho
             // textArea.append(texts + "\n");
             // referenced oracle java documents for help
-        } else if (command.equals("Reset")) {
-            display.setText("");
-            textArea.setText("");
-        } else if (command.equals("ClearInput")) {
-            display.setText("");
-        }
+        }  else if (command.equals("Reset")) {
+        display.setText("");
+        filter.setText("");
+        textArea.setText("");
+    } else if (command.equals("ClearInput")) {
+        display.setText("");
+        filter.setText("");
+    }
 
     }
 
