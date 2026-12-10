@@ -78,6 +78,7 @@ public class Layout implements ActionListener {
         filter.setForeground(Color.BLACK);
         inputPanel.add(inputLabel);
         inputPanel.add(display);
+        inputPanel.add(new JLabel("Filter: "));
         inputPanel.add(filter);
         inputPanel.setBackground(new Color(220, 235, 255));
 
