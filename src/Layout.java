@@ -66,6 +66,7 @@ public class Layout implements ActionListener {
     }
 
     private void showEventDemo() {
+        //build the layout
         JPanel topPanel = new JPanel(new GridLayout(2, 1));
 
         JPanel inputPanel = new JPanel();
@@ -78,7 +79,15 @@ public class Layout implements ActionListener {
         filter.setForeground(Color.BLACK);
         inputPanel.add(inputLabel);
         inputPanel.add(display);
-        inputPanel.add(new JLabel("Filter: "));
+        //consulted javastackoverflow :)
+        Font labelFont = new Font(Font.MONOSPACED, Font.BOLD, 14);
+        Font textFont = new Font(Font.MONOSPACED, Font.PLAIN, 14);
+        JLabel filterLabel = new JLabel("Filter: ");
+        inputLabel.setFont(labelFont);
+        filterLabel.setFont(labelFont);
+        display.setFont(textFont);
+        filter.setFont(textFont);
+        inputPanel.add(filterLabel);
         inputPanel.add(filter);
         inputPanel.setBackground(new Color(220, 235, 255));
 
@@ -114,7 +123,12 @@ public class Layout implements ActionListener {
         topPanel.add(buttonPanel);
         mainFrame.setVisible(true);
         mainFrame.setBackground(Color.white);
+        //consulted javastackoverflow:)
         textArea = new JTextArea();
+        textArea.setFont(textFont);
+        submitButton.setFont(labelFont);
+        resetButton.setFont(labelFont);
+        clearInputButton.setFont(labelFont);
         textArea.setBackground(new Color(240, 247, 255));
         textArea.setEditable(false);
         textArea.setForeground(Color.BLACK);
@@ -128,14 +142,18 @@ public class Layout implements ActionListener {
 
         mainFrame.setVisible(true);
     }
-
+    // Handle Submit reset and clear input only when the user clicks a button.
     @Override
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
-
+        // Read the UrL aad filter from the input boxes and start a fresh search
         if (command.equals("Submit")) {
             String website = display.getText();
+            //java stackoverflow
             String search = filter.getText();
+            textArea.setText("");
+            boolean foundLink = false;
+            boolean foundMatch = false;
             try{
                 URL url = new URL (website);
                 URLConnection urlc = url.openConnection();
@@ -146,6 +164,7 @@ public class Layout implements ActionListener {
                 //consulkted java stackoverflow
                 URI pageAddress = URI.create(urlc.getURL().toString());
                 String line;
+                // Read the HTML one line at a time and look for links inside  quotes href
                 while ((line = reader.readLine()) != null) {
                     int startIndex = line.indexOf("href=");
                     while (startIndex != -1) {
@@ -162,15 +181,20 @@ public class Layout implements ActionListener {
                                 char quote = newSubstring.charAt(startQuote);
                                 int endIndex = newSubstring.indexOf(quote, startQuote + 1);
                                 if (endIndex != -1) {
+                                    // Turn a partial link like into a full complete URL before checking the filter.
                                     String newSubstring2 = newSubstring.substring(startQuote + 1, endIndex);
                                     //consulted java stack
                                     try {
                                         newSubstring2 = pageAddress.resolve(newSubstring2).toString();
 
-                                        //consulted java stack
-                                        if ((newSubstring2.startsWith("https://") || newSubstring2.startsWith("http://"))
-                                                && newSubstring2.contains(search.toLowerCase())) {
-                                            textArea.append(newSubstring2 + "\n");
+                                        //consulted java stackover flow a lot
+                                        if (newSubstring2.startsWith("https://") || newSubstring2.startsWith("http://")) {
+                                            foundLink = true;
+
+                                            if (newSubstring2.contains(search.toLowerCase())) {
+                                                foundMatch = true;
+                                                textArea.append(newSubstring2 + "\n");
+                                            }
                                         }
                                     } catch (IllegalArgumentException ex) {
                                         // Skip a bad link and keep reading the page.
@@ -182,9 +206,17 @@ public class Layout implements ActionListener {
                         startIndex = line.indexOf("href=", startIndex + 5);
                     }
                 }
+                //cosnulted java stack overflow oracle documents learn java online w3 schools
                 reader.close();
+                // Tell the user whether the page had no links or the filter matched none of them and then loke tell them that ot doesnt work and that they should change it e
+                if (!foundLink) {
+                    textArea.setText("No links were found on this page.");
+                } else if (!foundMatch) {
+                    textArea.setText("No links matched your filter.");
+                }
             } catch (Exception ex) {
-                textArea.append(ex + "\n");
+                textArea.setText("Could not read the page. Check the website address.\n"
+                        + ex.getMessage());
             }
 
            // String texts = filter.getText();
